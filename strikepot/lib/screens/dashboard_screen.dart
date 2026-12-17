@@ -23,7 +23,7 @@ class DashboardScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(color: StrikePotTheme.green.withOpacity(.14), borderRadius: BorderRadius.circular(14)),
-                child: const Icon(Icons.sports_bowling, color: StrikePotTheme.green, size: 28),
+                child: const Icon(Icons.sports_score, color: StrikePotTheme.green, size: 28),
               ),
               const SizedBox(width: 12),
               const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -60,7 +60,7 @@ class DashboardScreen extends ConsumerWidget {
               ...items.take(4).map((pot) => Card(
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
-                  leading: const CircleAvatar(backgroundColor: Color(0x263ADE80), child: Icon(Icons.sports_bowling, color: StrikePotTheme.green)),
+                  leading: const CircleAvatar(backgroundColor: Color(0x263ADE80), child: Icon(Icons.sports_score, color: StrikePotTheme.green)),
                   title: Text(pot.name, style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: Text('${pot.bowlers.length} bowlers · ${pot.gamesPerEntry} games · \$${(pot.entryFeeCents/100).toStringAsFixed(2)} entry'),
                   trailing: Text('\$${(pot.collectedCents/100).toStringAsFixed(0)}', style: const TextStyle(color: StrikePotTheme.green, fontWeight: FontWeight.bold)),
