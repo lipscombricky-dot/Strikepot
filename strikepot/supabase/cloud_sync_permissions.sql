@@ -23,7 +23,7 @@ revoke all on table
   public.organization_members,
   public.payouts,
   public.audit_logs
-from anon, public;
+from anon, authenticated, public;
 
 -- PostgREST upsert requires SELECT, INSERT, and UPDATE.
 grant select, insert, update on table public.profiles to authenticated;
