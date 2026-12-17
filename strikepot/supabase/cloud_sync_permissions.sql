@@ -1,25 +1,91 @@
--- StrikePot cloud-sync permissions. Review before applying to the live project.
--- Grants are limited to signed-in users; existing row-level security remains enabled.
+-- StrikePot cloud-sync permissions and RLS hardening.
+-- Apply only after reviewing this file in the PR.
+--
+-- The app currently needs direct access only to profiles, organizations,
+-- events, event_participants, pots, pot_entries, and game_scores.
+-- Payment status is stored on pot_entries. Payout finalization and audit-log
+-- browsing are not part of this cloud-sync MVP.
+--
+-- RLS is already enabled on all ten StrikePot tables. These grants do not
+-- bypass RLS: each request must still satisfy the row policies below.
+
 grant usage on schema public to authenticated;
+
+-- Remove broad/default exposure before granting the exact app operations.
+revoke all on table
+  public.profiles,
+  public.organizations,
+  public.events,
+  public.event_participants,
+  public.pots,
+  public.pot_entries,
+  public.game_scores,
+  public.organization_members,
+  public.payouts,
+  public.audit_logs
+from anon, public;
+
+-- PostgREST upsert requires SELECT, INSERT, and UPDATE.
 grant select, insert, update on table public.profiles to authenticated;
 grant select, insert, update on table public.organizations to authenticated;
-grant select, insert, update, delete on table public.organization_members to authenticated;
 grant select, insert, update on table public.events to authenticated;
-grant select, insert, update, delete on table public.event_participants to authenticated;
-grant select, insert, update, delete on table public.pots to authenticated;
-grant select, insert, update, delete on table public.pot_entries to authenticated;
-grant select, insert, update, delete on table public.game_scores to authenticated;
-grant select, insert, update, delete on table public.payouts to authenticated;
-grant select on table public.audit_logs to authenticated;
-revoke all on table public.profiles, public.organizations, public.organization_members,
-  public.events, public.event_participants, public.pots, public.pot_entries,
-  public.game_scores, public.payouts, public.audit_logs from anon;
+grant select, insert, update on table public.event_participants to authenticated;
+grant select, insert, update on table public.pots to authenticated;
+grant select, insert, update on table public.pot_entries to authenticated;
 
--- These functions are used only by database triggers.
+-- Scores are upserted and cleared game slots are deleted after a successful
+-- upsert, so DELETE is required only on game_scores.
+grant select, insert, update, delete on table public.game_scores to authenticated;
+
+-- The app does not directly manage memberships, finalized payouts, or audit
+-- logs. The owner-membership trigger and is_org_member() helper handle the
+-- membership checks internally; do not expose these tables to app clients.
+revoke all on table
+  public.organization_members,
+  public.payouts,
+  public.audit_logs
+from anon, authenticated, public;
+
+-- Policies were previously scoped to PUBLIC. Narrow every existing policy to
+-- signed-in users so a future anon table grant cannot accidentally expose rows.
+alter policy "profiles self insert" on public.profiles to authenticated;
+alter policy "profiles self read" on public.profiles to authenticated;
+alter policy "profiles self update" on public.profiles to authenticated;
+
+alter policy "org members read org" on public.organizations to authenticated;
+alter policy "org owner create" on public.organizations to authenticated;
+alter policy "org owner update" on public.organizations to authenticated;
+
+alter policy "members owner manage" on public.organization_members to authenticated;
+alter policy "members read same org" on public.organization_members to authenticated;
+
+alter policy "events members read" on public.events to authenticated;
+alter policy "events organizers insert" on public.events to authenticated;
+alter policy "events organizers update" on public.events to authenticated;
+
+alter policy "participants event members" on public.event_participants to authenticated;
+alter policy "pots event members" on public.pots to authenticated;
+alter policy "entries pot members" on public.pot_entries to authenticated;
+alter policy "scores pot members" on public.game_scores to authenticated;
+alter policy "payouts pot members" on public.payouts to authenticated;
+alter policy "audit org members read" on public.audit_logs to authenticated;
+
+-- is_org_member() is the only helper the authenticated app role needs to
+-- execute. It is SECURITY DEFINER to safely inspect organization_members from
+-- RLS policies, and it checks membership against auth.uid(). Keep it callable
+-- only by authenticated users and pin its search_path.
+revoke all on function public.is_org_member(uuid) from public, anon, authenticated;
+grant execute on function public.is_org_member(uuid) to authenticated;
+alter function public.is_org_member(uuid) set search_path = pg_catalog;
+
+-- These functions are trigger/event-trigger entry points, not client RPCs.
+-- Existing triggers continue to invoke them; clients do not need EXECUTE.
 revoke all on function public.add_org_owner_membership() from public, anon, authenticated;
 revoke all on function public.rls_auto_enable() from public, anon, authenticated;
 revoke all on function public.validate_payout_percentages() from public, anon, authenticated;
--- RLS policies call this helper for authenticated members only.
-revoke all on function public.is_org_member(uuid) from public, anon;
-grant execute on function public.is_org_member(uuid) to authenticated;
+
+-- All object references in these functions are schema-qualified (or built-ins),
+-- so pg_catalog is a safe fixed search_path and prevents object-shadowing.
+alter function public.add_org_owner_membership() set search_path = pg_catalog;
+alter function public.rls_auto_enable() set search_path = pg_catalog;
 alter function public.validate_payout_percentages() set search_path = pg_catalog;
