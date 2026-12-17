@@ -10,7 +10,7 @@ Future<void> main() async {
   if (AppConfig.supabaseConfigured) {
     await Supabase.initialize(
       url: AppConfig.supabaseUrl,
-      anonKey: AppConfig.supabaseKey,
+      publishableKey: AppConfig.supabaseKey,
     );
   }
   runApp(const ProviderScope(child: StrikePotApp()));
