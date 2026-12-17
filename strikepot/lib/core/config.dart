@@ -1,10 +1,16 @@
 class AppConfig {
-  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  // The Supabase project URL and publishable key are safe for client apps.
+  // They are public identifiers; database access is protected by Auth and RLS.
+  // Build-time defines can override these defaults for other environments.
+  static const supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://bjpzbgteeatwjtzugavv.supabase.co',
+  );
 
-  // Publishable keys are intended for client applications. The anon name is
-  // retained as a fallback for existing build commands.
-  static const supabasePublishableKey =
-      String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  static const supabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+    defaultValue: 'sb_publishable_ylpQmFEq4jj5nP8LFKp2JA_x8sz6Vjs',
+  );
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
   static String get supabaseKey => supabasePublishableKey.isNotEmpty
       ? supabasePublishableKey
