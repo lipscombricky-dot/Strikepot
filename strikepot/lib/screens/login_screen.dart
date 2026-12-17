@@ -101,7 +101,7 @@ class _LoginScreenState extends State<LoginScreen> {
               shrinkWrap: true,
               children: [
                 const Icon(
-                  Icons.sports_bowling,
+                  Icons.sports_score,
                   size: 56,
                   color: StrikePotTheme.green,
                 ),
