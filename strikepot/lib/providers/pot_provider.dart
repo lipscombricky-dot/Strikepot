@@ -34,7 +34,7 @@ class PotListController extends AsyncNotifier<List<Pot>> {
   }
 
   Future<void> addPot(Pot pot) async {
-    final current = state.valueOrNull ?? [];
+    final List<Pot> current = state.valueOrNull ?? <Pot>[];
     state = AsyncData([pot, ...current]);
     if (AppConfig.supabaseConfigured &&
         Supabase.instance.client.auth.currentSession != null) {
