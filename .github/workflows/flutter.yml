@@ -1,0 +1,25 @@
+name: Flutter checks
+on:
+  pull_request:
+    paths:
+      - 'strikepot/**'
+      - '.github/workflows/flutter.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'strikepot/**'
+      - '.github/workflows/flutter.yml'
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: strikepot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
