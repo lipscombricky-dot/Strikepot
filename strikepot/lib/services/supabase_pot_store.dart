@@ -138,20 +138,33 @@ class SupabasePotStore {
         'payment_status': bowler.paid ? 'paid' : 'pending',
       }, onConflict: 'pot_id,participant_id').select('id').single();
       final entryId = entry['id'] as String;
-      await _client.from('game_scores').delete().eq('entry_id', entryId);
       final scores = pot.scores[bowler.id] ?? const <int>[];
       final rows = <Map<String, dynamic>>[];
-      for (var i = 0; i < scores.length && i < pot.gamesPerEntry; i++) {
-        if (scores[i] >= 0 && scores[i] <= 300) rows.add({
-          'entry_id': entryId, 'game_number': i + 1, 'score': scores[i],
-          'updated_by': _client.auth.currentUser?.id,
-        });
+      final staleGameNumbers = <int>[];
+      for (var i = 0; i < pot.gamesPerEntry; i++) {
+        if (i < scores.length && scores[i] >= 0 && scores[i] <= 300) {
+          rows.add({
+            'entry_id': entryId, 'game_number': i + 1, 'score': scores[i],
+            'updated_by': _client.auth.currentUser?.id,
+          });
+        } else {
+          staleGameNumbers.add(i + 1);
+        }
       }
+
+      // Write valid scores first. If this request fails, existing scores remain
+      // untouched. Only after a successful upsert do we remove cleared/invalid
+      // game slots, so a failed save cannot erase a bowler's previous scores.
       if (rows.isNotEmpty) {
         await _client.from('game_scores').upsert(
           rows,
           onConflict: 'entry_id,game_number',
         );
+      }
+      if (staleGameNumbers.isNotEmpty) {
+        await _client.from('game_scores').delete()
+            .eq('entry_id', entryId)
+            .inFilter('game_number', staleGameNumbers);
       }
     }
   }
