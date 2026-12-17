@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import '../core/theme.dart';
 import '../models/bowling.dart';
 import '../providers/pot_provider.dart';
@@ -119,7 +120,7 @@ class PotDetailScreen extends ConsumerWidget {
       ),
     );
     if (name != null && name.isNotEmpty) {
-      pot.bowlers.add(Bowler(id: DateTime.now().microsecondsSinceEpoch.toString(), name: name));
+      pot.bowlers.add(Bowler(id: const Uuid().v4(), name: name));
       await ref.read(potListProvider.notifier).updatePot(pot);
     }
   }

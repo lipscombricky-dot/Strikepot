@@ -35,7 +35,11 @@ void main() {
     pot.scores['b'] = [200];
     pot.scores['c'] = [150];
     final payouts = PayoutEngine.calculate(pot);
-    expect(payouts[0].amountCents, 4500);
-    expect(payouts[1].amountCents, 4500);
+    // The 3 entries contribute $30. First and second place combine
+    // 60% + 30% ($27), split equally between the tied bowlers.
+    expect(payouts[0].amountCents, 1350);
+    expect(payouts[1].amountCents, 1350);
+    expect(payouts[2].amountCents, 300);
+    expect(payouts.fold<int>(0, (sum, payout) => sum + payout.amountCents), 3000);
   });
 }
