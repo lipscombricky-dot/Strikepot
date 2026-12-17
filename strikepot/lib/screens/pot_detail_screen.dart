@@ -78,6 +78,33 @@ class PotDetailScreen extends ConsumerWidget {
                       ),
                     ));
                   })),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('SERIES TOTAL', style: TextStyle(
+                        color: StrikePotTheme.muted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                      )),
+                      Text(
+                        '${pot.totalFor(bowler)}',
+                        style: const TextStyle(
+                          color: StrikePotTheme.green,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Press Enter after each game score to save it.',
+                      style: TextStyle(color: StrikePotTheme.muted, fontSize: 11),
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Align(alignment: Alignment.centerRight, child: Text(bowler.paid ? 'ENTRY PAID' : 'PAYMENT PENDING', style: TextStyle(fontSize: 10, letterSpacing: 1, color: bowler.paid ? StrikePotTheme.green : Colors.amber))),
                 ]),
