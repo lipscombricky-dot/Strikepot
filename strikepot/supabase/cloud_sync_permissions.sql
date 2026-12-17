@@ -70,13 +70,19 @@ alter policy "scores pot members" on public.game_scores to authenticated;
 alter policy "payouts pot members" on public.payouts to authenticated;
 alter policy "audit org members read" on public.audit_logs to authenticated;
 
--- is_org_member() is the only helper the authenticated app role needs to
--- execute. It is SECURITY DEFINER to safely inspect organization_members from
--- RLS policies, and it checks membership against auth.uid(). Keep it callable
--- only by authenticated users and pin its search_path.
-revoke all on function public.is_org_member(uuid) from public, anon, authenticated;
-grant execute on function public.is_org_member(uuid) to authenticated;
-alter function public.is_org_member(uuid) set search_path = pg_catalog;
+-- Keep the SECURITY DEFINER membership helper outside the exposed
+-- public API schema. Policies retain their dependency on this function when
+-- PostgreSQL moves it to the private schema.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+alter function public.is_org_member(uuid) set schema private;
+revoke all on function private.is_org_member(uuid) from public, anon, authenticated;
+grant execute on function private.is_org_member(uuid) to authenticated;
+alter function private.is_org_member(uuid) set search_path = pg_catalog;
+
+-- IMPORTANT: keep the private schema out of Supabase Dashboard -> API ->
+-- Exposed schemas. Only public should be exposed for the StrikePot app.
 
 -- These functions are trigger/event-trigger entry points, not client RPCs.
 -- Existing triggers continue to invoke them; clients do not need EXECUTE.
