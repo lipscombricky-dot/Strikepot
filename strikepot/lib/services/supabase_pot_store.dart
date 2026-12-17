@@ -147,7 +147,12 @@ class SupabasePotStore {
           'updated_by': _client.auth.currentUser?.id,
         });
       }
-      if (rows.isNotEmpty) await _client.from('game_scores').insert(rows);
+      if (rows.isNotEmpty) {
+        await _client.from('game_scores').upsert(
+          rows,
+          onConflict: 'entry_id,game_number',
+        );
+      }
     }
   }
 }
