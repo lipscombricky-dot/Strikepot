@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 import '../core/config.dart';
 import '../core/theme.dart';
 import '../providers/pot_provider.dart';
@@ -108,7 +109,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               }
               final cents = ((double.parse(fee.text)) * 100).round();
               await ref.read(potListProvider.notifier).addPot(Pot(
-                id: DateTime.now().microsecondsSinceEpoch.toString(),
+                id: const Uuid().v4(),
                 name: name.text.trim(),
                 entryFeeCents: cents,
                 gamesPerEntry: int.parse(games.text),
