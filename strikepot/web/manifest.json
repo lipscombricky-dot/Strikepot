@@ -1,0 +1,9 @@
+{
+  "name": "StrikePot",
+  "short_name": "StrikePot",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0B1117",
+  "theme_color": "#0B1117",
+  "description": "Bowling pot management"
+}
