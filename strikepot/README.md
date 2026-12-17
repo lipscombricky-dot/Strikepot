@@ -17,17 +17,17 @@ A dark-mode Flutter application for bowling pot management. Targets iPhone, iPad
 flutter pub get
 flutter run -d chrome
 ```
-Without Supabase credentials, the app uses local demo storage.
+The app is preconfigured for the StrikePot Supabase project using its public publishable key. No build-time credentials are required for the default project. Override the project URL or key with `--dart-define` when building another environment.
 
 ## Configure Supabase
-1. Use the project URL and publishable key from Supabase Project Settings → API Keys.
-2. Review and apply the SQL in supabase/cloud_sync_permissions.sql. It grants required table access only to authenticated users and keeps RLS enabled.
+1. The app connects to the configured project automatically on launch.
+2. The database grants and RLS policies are maintained in `supabase/cloud_sync_permissions.sql` and have already been applied to the connected project.
 3. Run the app with:
 ```bash
-flutter run -d chrome --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+flutter run -d chrome
 ```
 4. Create an account or sign in from the Profile tab.
-5. Configure email confirmation and redirect URLs in Supabase Auth settings.
+5. Configure the Supabase Auth Site URL and allowed redirect URLs for the domains where you deploy the app. Never put a Supabase secret or service-role key in the Flutter app.
 
 The app creates a default organization and event for a new signed-in account. If the cloud account has no pots, previously saved local pots are imported and legacy local IDs are remapped to UUIDs. Never put a Supabase secret or service-role key in the Flutter app.
 
