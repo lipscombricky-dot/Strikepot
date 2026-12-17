@@ -2,67 +2,46 @@
 
 A dark-mode Flutter application for bowling pot management. Targets iPhone, iPad, and web from one codebase.
 
-## Included in this MVP
-- Dashboard with active pots and event summary
-- Create and manage scratch pots
-- Add bowlers and record entry payments
-- Enter up to three game scores per bowler
-- Automatic series totals and leaderboard
-- Configurable payout percentages with cent-accurate allocation
-- Local persistence for demo/offline use
-- Optional Supabase email sign-up/sign-in and initial cloud database schema
-- Responsive Material 3 interface
+## Included
+- Dashboard, scratch pots, bowler entries, payment tracking, game scores, series totals and payout previews.
+- Local demo/offline storage and Supabase email authentication.
+- Cloud persistence for pots, bowlers, payment status and game scores.
 
 ## Requirements
 - Flutter stable (3.24+ recommended)
 - Dart 3.3+
-- Supabase project (optional for local demo; required for shared cloud use)
+- Supabase project
 
 ## Run locally
 ```bash
 flutter pub get
 flutter run -d chrome
-# or connect an iPhone and run:
-flutter run -d <device-id>
 ```
-
-The app starts in local demo mode if Supabase credentials are not configured.
+Without Supabase credentials, the app uses local demo storage.
 
 ## Configure Supabase
-1. Create a Supabase project.
-2. Run `supabase/schema.sql` in the Supabase SQL Editor.
-3. Start the app with:
+1. Use the project URL and publishable key from Supabase Project Settings → API Keys.
+2. Review and apply the SQL in supabase/cloud_sync_permissions.sql. It grants required table access only to authenticated users and keeps RLS enabled.
+3. Run the app with:
 ```bash
-flutter run   --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co   --dart-define=SUPABASE_ANON_KEY=YOUR_ANON_KEY
+flutter run -d chrome --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 ```
-4. Email/password sign-in is enabled when both values are supplied.
-5. Set up email confirmation and redirect URLs in Supabase Auth settings for your deployment.
+4. Create an account or sign in from the Profile tab.
+5. Configure email confirmation and redirect URLs in Supabase Auth settings.
 
-Never put a Supabase service-role key in the Flutter app. Only use the publishable/anon key.
+The app creates a default organization and event for a new signed-in account. If the cloud account has no pots, previously saved local pots are imported and legacy local IDs are remapped to UUIDs. Never put a Supabase secret or service-role key in the Flutter app.
 
-## Web deployment
-```bash
-flutter build web --release   --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co   --dart-define=SUPABASE_ANON_KEY=YOUR_ANON_KEY
-```
-Deploy `build/web` to Firebase Hosting, Cloudflare Pages, Netlify, or another static host. Configure SPA fallback to `index.html`.
+## Web and iOS builds
+Use the same two dart-defines shown above with flutter build web --release or flutter build ios --release. Deploy build/web to a static host with SPA fallback to index.html. Use Xcode to configure iOS signing and TestFlight distribution.
 
-## iOS setup
-```bash
-flutter build ios --release   --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co   --dart-define=SUPABASE_ANON_KEY=YOUR_ANON_KEY
-```
-Open `ios/Runner.xcworkspace` in Xcode, set your bundle identifier and signing team, then archive and distribute through TestFlight or the App Store.
-
-## Important MVP boundaries
-- The app tracks payments and provides payment status; it does not move or hold money.
-- External payment links and automated payment-provider integrations are not yet connected.
-- Pot data is currently stored locally on-device. Supabase email authentication and the normalized cloud schema are scaffolded, but shared pot-data synchronization is not yet wired into the UI. Do not treat this build as a live multi-user production service.
-- The included SQL establishes the initial schema and row-level security policies. Review policies and test with separate accounts before using real participant data or money.
-- Payout calculations use integer cents and split ties equally across the tied places' combined payout positions.
+## MVP boundaries
+- The app records payment status; it does not move or hold money.
+- Cloud sync covers pots, bowler entries, payment status and game scores. Payout finalization records, multi-organization membership management, conflict resolution and real-time live updates remain future work.
+- Test with separate accounts before using real participant data or money.
+- Payout calculations use integer cents and split ties equally across tied places.
 
 ## Project structure
-- `lib/` Flutter application
-- `supabase/schema.sql` database schema and RLS
-- `test/` basic calculation tests
-
-## Next engineering milestone
-Connect the app's pot repository to Supabase, add organization/event creation flows, enforce organizer/scorer permissions in the UI, and add device-to-cloud synchronization with conflict resolution. Until that milestone is complete, use local demo mode for testing only.
+- lib/: Flutter application
+- supabase/schema.sql: initial database schema and RLS
+- supabase/cloud_sync_permissions.sql: proposed API grants and function permission hardening
+- test/: calculation tests
